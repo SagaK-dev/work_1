@@ -15,4 +15,13 @@ export function normalizeTags(raw:string):string[]{ return [...new Set(raw.split
 export function formatDuration(ms:number):string { const s=Math.max(0,Math.round(ms/1000)); const h=Math.floor(s/3600); const m=Math.floor((s%3600)/60); const sec=s%60; return h?`${h}時間${m}分`:m?`${m}分${sec}秒`:`${sec}秒`; }
 export function deviceLabel():string { const ua=navigator.userAgent; if(/iPad/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1))return'iPad'; if(/iPhone/i.test(ua))return'iPhone'; return'Web'; }
 export function downloadText(filename:string,text:string,type:string):void { const url=URL.createObjectURL(new Blob([text],{type})); const a=document.createElement('a'); a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000); }
-export function csvEscape(value:string|number|boolean|null):string { const text=value===null?'':String(value); return `"${text.replaceAll('"','""')}"`; }
+export function csvEscape(value:string|number|boolean|null):string {
+  let text=value===null?'':String(value);
+  // CSV is for human spreadsheet review, not lossless backup. Avoid treating
+  // imported card text as a formula while preserving ordinary numeric fields.
+  if(typeof value==='string'){
+    if(/^[\t\r\n\0]/.test(text))text="'"+text;
+    else if(/^[\s\uFEFF]*[=+\-@＝＋－＠]/u.test(text))text="\t"+text;
+  }
+  return `"${text.replaceAll('"','""')}"`;
+}

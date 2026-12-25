@@ -24,3 +24,6 @@ See [`ANKI_PARITY.md`](./ANKI_PARITY.md) for the detailed compatibility matrix a
 ## Platform boundary
 
 A static PWA cannot truthfully be byte-for-byte identical to the Qt/Python/Rust desktop application in areas that require the desktop runtime. In particular, Study Cards does not execute arbitrary Anki Python add-ons, impersonate the private AnkiWeb account/sync service, or reproduce desktop OS/media-folder semantics. Those boundaries are documented rather than labelled as implemented.
+
+### CSV export safety
+CSV exports for spreadsheet viewing prefix formula-like text cells to reduce accidental formula evaluation. This changes only the exported representation, not the saved study-card text; use JSON backup or APKG for lossless transfer. CSV protection varies across spreadsheet apps and save/reopen behavior; import the CSV as text when handling untrusted decks. See [OWASP CSV injection guidance](https://community.owasp.org/attacks/CSV_Injection).
